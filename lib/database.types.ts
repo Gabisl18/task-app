@@ -39,6 +39,44 @@ export type Database = {
         }
         Relationships: []
       }
+      subtasks: {
+        Row: {
+          completed: boolean
+          created_at: string
+          position: number
+          subtask_id: string
+          suggested_by_ai: boolean
+          task_id: string
+          title: string
+        }
+        Insert: {
+          completed?: boolean
+          created_at?: string
+          position?: number
+          subtask_id?: string
+          suggested_by_ai?: boolean
+          task_id: string
+          title: string
+        }
+        Update: {
+          completed?: boolean
+          created_at?: string
+          position?: number
+          subtask_id?: string
+          suggested_by_ai?: boolean
+          task_id?: string
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "subtasks_task_id_fkey"
+            columns: ["task_id"]
+            isOneToOne: false
+            referencedRelation: "tasks"
+            referencedColumns: ["task_id"]
+          },
+        ]
+      }
       tasks: {
         Row: {
           completed: boolean | null

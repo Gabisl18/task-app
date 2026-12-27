@@ -37,6 +37,7 @@ import { Task } from "@/types/models";
 import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/components/hooks/use-toast";
 import Image from "next/image";
+import { Checklist } from "@/components/Checklist";
 import { useDropzone } from "react-dropzone";
 
 function TaskForm() {
@@ -262,7 +263,7 @@ function TaskForm() {
             {task.image_url ? renderImageDisplay() : renderImageUpload()}
           </div>
         </div>
-        <div className="flex space-x-2 w-full pt-4">
+        <div className="flex flex-col gap-2 w-full pt-4 sm:flex-row">
           <Link href="/dashboard" className="flex-1">
             <Button type="button" variant="outline" className="w-full">
               <ArrowLeft className="mr-2 h-4 w-4" />
@@ -275,6 +276,7 @@ function TaskForm() {
           </Button>
         </div>
       </form>
+      <Checklist taskId={task.task_id} />
     </div>
   );
 }
