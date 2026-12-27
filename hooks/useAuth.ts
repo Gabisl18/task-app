@@ -108,6 +108,21 @@ export function useAuth(): UseAuthReturn {
     }
   };
 
+  const handleGithubLogin = async () => {
+    clearError();
+    // Supabase returns the error here instead of throwing it.
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: "github",
+      options: {
+        redirectTo: `${window.location.origin}/dashboard`,
+      },
+    });
+    if (error) {
+      setError(error.message);
+      console.error("Error with GitHub login:", error);
+    }
+  };
+
   const handleSignup = async () => {
     clearError();
     try {
@@ -169,6 +184,7 @@ export function useAuth(): UseAuthReturn {
     signOut,
     handleLogin,
     handleGoogleLogin,
+    handleGithubLogin,
     handleSignup,
     setEmail,
     setPassword,
