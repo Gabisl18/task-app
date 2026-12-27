@@ -20,9 +20,9 @@ const corsHeaders = {
 const reply = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
 
-// Gemini sometimes doesn't answer. Wait up to 8 seconds, and try 3 times in all.
+// Gemini sometimes doesn't answer. Wait up to 5 seconds, and try 4 times in all.
 async function askGemini(prompt: string) {
-  for (let attempt = 1; attempt <= 3; attempt++) {
+  for (let attempt = 1; attempt <= 4; attempt++) {
     try {
       const answer = await fetch(
         `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`,
@@ -39,7 +39,7 @@ async function askGemini(prompt: string) {
               responseSchema: { type: "ARRAY", items: { type: "STRING" } },
             },
           }),
-          signal: AbortSignal.timeout(8_000),
+          signal: AbortSignal.timeout(5_000),
         }
       );
       if (answer.ok) return await answer.json();
