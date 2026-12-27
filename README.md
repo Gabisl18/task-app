@@ -21,7 +21,8 @@ A full-stack SaaS task management application built with Next.js and Supabase, f
 
 - Task management with automatic AI labeling
 - Image attachments with cloud storage
-- Google OAuth and email authentication
+- Google, GitHub and email authentication
+- A checklist inside each task, with steps suggested by AI (see [docs/hw5-plan.md](docs/hw5-plan.md))
 - Premium subscription with Stripe integration
 - Usage limits and tracking
 
