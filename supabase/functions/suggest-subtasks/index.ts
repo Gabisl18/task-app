@@ -20,6 +20,39 @@ const corsHeaders = {
 const reply = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
 
+// Gemini sometimes doesn't answer. Wait up to 8 seconds, and try 3 times in all.
+async function askGemini(prompt: string) {
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    try {
+      const answer = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "x-goog-api-key": GEMINI_API_KEY ?? "" },
+          body: JSON.stringify({
+            contents: [{ role: "user", parts: [{ text: prompt }] }],
+            generationConfig: {
+              temperature: 0.4,
+              maxOutputTokens: 1024,
+              // Ask for a JSON list of texts, so the code can read the reply.
+              responseMimeType: "application/json",
+              responseSchema: { type: "ARRAY", items: { type: "STRING" } },
+            },
+          }),
+          signal: AbortSignal.timeout(8_000),
+        }
+      );
+      if (answer.ok) return await answer.json();
+      console.error(`Gemini error ${answer.status}: ${await answer.text()}`);
+      // Trying again helps only when the problem is on Google's side.
+      if (answer.status < 500) break;
+    } catch (error) {
+      console.error(`Gemini didn't answer (try ${attempt}):`, error);
+    }
+  }
+  throw new Error("The AI couldn't answer. Please try again.");
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: corsHeaders });
 
@@ -59,29 +92,7 @@ Rules:
 4. Don't repeat an existing step.
 5. Write in the language of the task.`;
 
-    const answer = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`,
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "x-goog-api-key": GEMINI_API_KEY ?? "" },
-        body: JSON.stringify({
-          contents: [{ role: "user", parts: [{ text: prompt }] }],
-          generationConfig: {
-            temperature: 0.4,
-            maxOutputTokens: 1024,
-            // Ask for a JSON list of texts, so the code can read the reply.
-            responseMimeType: "application/json",
-            responseSchema: { type: "ARRAY", items: { type: "STRING" } },
-          },
-        }),
-        signal: AbortSignal.timeout(20_000),
-      }
-    );
-    if (!answer.ok) {
-      console.error(`Gemini error ${answer.status}: ${await answer.text()}`);
-      throw new Error("The AI couldn't answer. Please try again.");
-    }
-    const completion = await answer.json();
+    const completion = await askGemini(prompt);
     const steps = chooseSteps(completion.candidates?.[0]?.content?.parts?.[0]?.text, existing);
     if (steps.length === 0) throw new Error("The AI had no new steps to suggest");
 
